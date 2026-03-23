@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.JOptionPane;
+import user.GlobalData;
 import user.user_dashboard;
 
 /*
@@ -161,14 +162,28 @@ public login() throws FileNotFoundException {
 
     config con = new config();
     try {
-        // Query para makuha ang tanang gikinahanglan nga info
+        // Simple direct query - just get basic info
         String sql = "SELECT u_id, role, status FROM tbl_accounts WHERE email = '" + inputUser + "' AND password = '" + inputPass + "'";
+        
+        System.out.println("DEBUG: Login SQL: " + sql);
         java.sql.ResultSet rs = con.getData(sql);
-
+        
+        System.out.println("DEBUG: ResultSet null? " + (rs == null));
+        
         if (rs != null && rs.next()) { 
             String role = rs.getString("role");
             String status = rs.getString("status");
             int id = rs.getInt("u_id");
+            
+            // Simple name approach - use email as name if no name column
+            String name = inputUser; // Use email as display name
+            try {
+                name = rs.getString("what_should_we_call_you");
+            } catch (Exception e) {
+                System.out.println("DEBUG: Name column not found, using email as name");
+            }
+            
+            System.out.println("DEBUG: User found - ID: " + id + ", Name: " + name + ", Role: " + role + ", Status: " + status);
 
             // Redirect base sa ROLE (Case Insensitive)
             if (role != null && role.equalsIgnoreCase("Admin")) {
@@ -181,8 +196,13 @@ public login() throws FileNotFoundException {
                 if (status != null && status.equalsIgnoreCase("Approved")) {
                     JOptionPane.showMessageDialog(null, "Login Success!");
                     
-                    // Siguruha nga ang user_dashboard naay constructor: public user_dashboard(int id)
-                    new user.user_dashboard(id).setVisible(true); 
+                    // Set GlobalData session first
+                    GlobalData.setCurrentUser(id, name, role);
+                    
+                    // Create dashboard with proper session
+                    user_dashboard dashboard = new user.user_dashboard(id);
+                    GlobalData.setMainDashboard(dashboard);
+                    dashboard.setVisible(true); 
                     this.dispose();
                 } else {
                     JOptionPane.showMessageDialog(this, "Your Account is " + status + ". Wait for the approval.");

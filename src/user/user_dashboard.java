@@ -35,8 +35,16 @@ public class user_dashboard extends javax.swing.JFrame {
     }
 
     public user_dashboard(int id) {
-    initComponents();
-     this.id = id;  // I-save ang gipasa nga ID gikan sa login
+        initComponents();
+         this.id = id;  // I-save ang gipasa nga ID gikan sa login
+         
+        // Set GlobalData session if not already set
+        if (GlobalData.getCurrentUserId() <= 0) {
+            GlobalData.setCurrentUser(id, "User" + id, "User");
+        }
+        
+        // Set this dashboard as main dashboard
+        GlobalData.setMainDashboard(this);
 
     }
 
@@ -44,6 +52,15 @@ public class user_dashboard extends javax.swing.JFrame {
         try {
             this.id = Integer.parseInt(id); // Convert string to int
             initComponents();
+            
+            // Set GlobalData session if not already set
+            if (GlobalData.getCurrentUserId() <= 0) {
+                GlobalData.setCurrentUser(this.id, "User" + this.id, "User");
+            }
+            
+            // Set this dashboard as main dashboard
+            GlobalData.setMainDashboard(this);
+            
         } catch (NumberFormatException e) {
             System.out.println("DEBUG: CardLayout initialized with HOME, MY_ORDERS, PROFILE panels");
             this.id = 0; // Default value
@@ -540,10 +557,19 @@ public class user_dashboard extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jLabel4MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel4MouseClicked
-  // I-pasa ang 'this.id' aron ang Profile page makahibalo kinsang data ang i-load
-    profile p = new profile(this.id); // I-pasa ang ID
-p.setVisible(true);
-this.dispose(); // Close ang dashboard
+        System.out.println("DEBUG: Profile clicked - Dashboard ID: " + this.id + ", GlobalData ID: " + GlobalData.getCurrentUserId());
+        
+        // Use GlobalData user ID instead of this.id
+        int userId = GlobalData.getCurrentUserId();
+        if (userId <= 0) {
+            userId = this.id; // Fallback to dashboard ID
+        }
+        
+        System.out.println("DEBUG: Using user ID for profile: " + userId);
+        
+        profile p = new profile(userId); // I-pasa ang ID
+        p.setVisible(true);
+        this.dispose(); // Close ang dashboard
 
     }//GEN-LAST:event_jLabel4MouseClicked
 
@@ -618,11 +644,20 @@ this.dispose(); // Close ang dashboard
     }//GEN-LAST:event_jLabel15MouseClicked
     
     private void jLabel6MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel6MouseClicked
-       // Siguruha nga ang 'this.id' naay sulod (dili 0)
-    myorders orders = new myorders(this.id); 
-    orders.setVisible(true);
-    orders.setLocationRelativeTo(null);
-    this.dispose();
+        System.out.println("DEBUG: My Orders clicked - Dashboard ID: " + this.id + ", GlobalData ID: " + GlobalData.getCurrentUserId());
+        
+        // Use GlobalData user ID instead of this.id
+        int userId = GlobalData.getCurrentUserId();
+        if (userId <= 0) {
+            userId = this.id; // Fallback to dashboard ID
+        }
+        
+        System.out.println("DEBUG: Using user ID for orders: " + userId);
+        
+        myorders orders = new myorders(userId); 
+        orders.setVisible(true);
+        orders.setLocationRelativeTo(null);
+        this.dispose();
     }//GEN-LAST:event_jLabel6MouseClicked
 
     private void jLabel16MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel16MouseClicked
